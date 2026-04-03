@@ -1,0 +1,58 @@
+STATE_FILE="/etc/uci-defaults.state"
+SCRIPT_NAME="91-network-setup"
+
+# Check if this script's name is already in the state file
+if grep -qx "$SCRIPT_NAME" "$STATE_FILE" 2>/dev/null; then
+    echo "network_setup : Network setup skipped (already configured)." > /dev/kmsg
+    exit 0
+fi
+
+echo "network_setup : Network setup started." > /dev/kmsg
+
+# Delete all default global settings
+while uci get network.@globals[0]; do
+    uci delete network.@globals[0]
+done
+
+# Delete all default network interfaces
+while uci get network.@interface[0]; do
+    uci delete network.@interface[0]
+done
+
+# Delete all default network devices
+while uci get network.@device[0]; do
+    uci delete network.@device[0]
+done
+
+# Global network config
+uci set network.globals=globals
+uci set network.globals.packet_steering='0'
+
+# Loopback interface
+uci set network.loopback='interface'
+uci set network.loopback.device='lo'
+uci set network.loopback.proto='static'
+uci set network.loopback.ipaddr='127.0.0.1'
+uci set network.loopback.netmask='255.0.0.0'
+
+# lan Interface
+uci set network.lan='interface'
+uci set network.lan.device='eth0'
+uci set network.lan.proto='static'
+uci set network.lan.ipaddr='192.168.56.1'
+uci set network.lan.netmask='255.255.255.0'
+
+# wan Interface
+uci set network.wan='interface'
+uci set network.wan.device='eth1'
+uci set network.wan.proto='dhcp'
+
+uci commit network
+reload_config
+
+# Append the script name to the state file so it never runs again
+echo "$SCRIPT_NAME" >> "$STATE_FILE"
+
+echo "network_setup : Network setup completed." > /dev/kmsg
+
+exit 0
