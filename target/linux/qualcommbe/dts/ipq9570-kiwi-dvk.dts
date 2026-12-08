@@ -197,6 +197,22 @@
 	perst-gpios = <&tlmm 29 GPIO_ACTIVE_LOW>;
 	wake-gpios = <&tlmm 30 GPIO_ACTIVE_LOW>;
 	status = "okay";
+
+	pcie@0 {
+		device_type = "pci";
+		reg = <0x0 0x0 0x0 0x0 0x0>;
+		bus-range = <0x01 0xff>;
+		#address-cells = <3>;
+		#size-cells = <2>;
+		ranges;
+
+		wifi@0 {
+			compatible = "pci17cb,1109";
+			reg = <0x10000 0x0 0x0 0x0 0x0>;
+			firmware-name = "noni";
+			/* qcom,calibration-variant = "8devices-noni56m2_4x4-wideband"; */
+		};
+	};
 };
 
 &pcie2_phy {
