@@ -99,7 +99,7 @@ define prepare_rootfs
 				echo "postinst script $$script has failed with exit code $$ret" >&2; \
 				exit 1; \
 			fi; \
-			[ -n "$(CONFIG_USE_APK)" ] && $(STAGING_DIR_HOST)/bin/tar --delete -f ./lib/apk/db/scripts.tar $$(basename $$script); \
+			[ -n "$(CONFIG_USE_APK)" ] && $(STAGING_DIR_HOST)/bin/tar --blocking-factor=1 --delete -f ./lib/apk/db/scripts.tar $$(basename $$script); \
 		done; \
 		[ -n "$(CONFIG_USE_APK)" ] && $(STAGING_DIR_HOST)/bin/libdeflate-gzip -f -12 -n -S ".gz" ./lib/apk/db/scripts.tar; \
 		if [ -z "$(CONFIG_USE_APK)" ]; then \
